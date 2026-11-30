@@ -32,6 +32,8 @@
 
 **Part of the [Wickra ecosystem](#ecosystem):** the same data-driven core and ten-language binding surface also power [wickra-exchange](https://github.com/wickra-lib/wickra-exchange), [wickra-backtest](https://github.com/wickra-lib/wickra-backtest), [wickra-terminal](https://github.com/wickra-lib/wickra-terminal) and 20 more — see [the full list](https://github.com/wickra-lib).
 
+**Site:** [feature-store.wickra.org](https://feature-store.wickra.org) — install per language, API pages, benchmarks · **Core docs:** [docs.wickra.org](https://docs.wickra.org) — the indicator catalogue the products share.
+
 Wickra Feature Store is one data-driven core, `wickra-feature-store-core`: a serde
 **`FeatureSpec`** is folded over each symbol's history with the
 [Wickra](https://github.com/wickra-lib/wickra) indicator library — the 495

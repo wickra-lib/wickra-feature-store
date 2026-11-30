@@ -11,7 +11,7 @@
 
   <name>wickra-feature-store</name>
   <description>Build deterministic, ML-ready feature matrices for the JVM over the Wickra C ABI (FFM/Panama): describe a feature spec once and fold OHLCV candles into a byte-identical feature matrix across every language binding.</description>
-  <url>https://github.com/wickra-lib/wickra-feature-store</url>
+  <url>https://feature-store.wickra.org</url>
 
   <licenses>
     <license>
