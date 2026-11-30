@@ -71,6 +71,7 @@ repository and the documentation site:
 
 - **Repository:** <https://github.com/wickra-lib/wickra-feature-store>
 - **Docs** (guides, spec reference, cookbook): <https://feature-store.wickra.org>
+- **C# API page:** <https://feature-store.wickra.org/api/csharp>
 - **Runnable example:** [`examples/csharp/`](https://github.com/wickra-lib/wickra-feature-store/tree/main/examples/csharp)
 
 Wickra Feature Store ships native bindings for Python, Node.js, WASM and Rust, plus a C ABI hub that any

@@ -101,6 +101,7 @@ repository and the documentation site:
 
 - **Repository:** <https://github.com/wickra-lib/wickra-feature-store>
 - **Docs** (guides, spec reference, cookbook): <https://feature-store.wickra.org>
+- **R API page:** <https://feature-store.wickra.org/api/r>
 - **Runnable example:** [`examples/r/`](https://github.com/wickra-lib/wickra-feature-store/tree/main/examples/r)
 
 - The main project: <https://github.com/wickra-lib/wickra-feature-store>

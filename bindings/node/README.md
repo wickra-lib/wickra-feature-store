@@ -105,6 +105,7 @@ repository and the documentation site:
 
 - **Repository:** <https://github.com/wickra-lib/wickra-feature-store>
 - **Docs** (guides, spec reference, cookbook): <https://feature-store.wickra.org>
+- **Node.js API page:** <https://feature-store.wickra.org/api/node>
 - **Runnable example:** [`examples/node/`](https://github.com/wickra-lib/wickra-feature-store/tree/main/examples/node)
 
 - The main project: <https://github.com/wickra-lib/wickra-feature-store>

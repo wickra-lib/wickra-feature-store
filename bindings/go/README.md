@@ -120,6 +120,7 @@ repository and the documentation site:
 
 - **Repository:** <https://github.com/wickra-lib/wickra-feature-store>
 - **Docs** (guides, spec reference, cookbook): <https://feature-store.wickra.org>
+- **Go API page:** <https://feature-store.wickra.org/api/go>
 - **Runnable example:** [`examples/go/`](https://github.com/wickra-lib/wickra-feature-store/tree/main/examples/go)
 
 - The main project: <https://github.com/wickra-lib/wickra-feature-store>
