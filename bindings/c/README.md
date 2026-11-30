@@ -170,6 +170,7 @@ repository and the documentation site:
 
 - **Repository:** <https://github.com/wickra-lib/wickra-feature-store>
 - **Docs** (guides, spec reference, cookbook): <https://feature-store.wickra.org>
+- **C and C++ API page:** <https://feature-store.wickra.org/api/c>
 - **Runnable example:** [`examples/c/`](https://github.com/wickra-lib/wickra-feature-store/tree/main/examples/c)
 
 Wickra Feature Store ships native bindings for Python, Node.js, WASM and Rust, plus a C ABI hub that any

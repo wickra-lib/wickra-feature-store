@@ -7,7 +7,7 @@ Description: R bindings for wickra-feature-store over its C ABI hub: describe a
     feature spec once and fold OHLCV candles into a byte-identical feature
     matrix - the same protocol as the CLI and every other binding.
 License: MIT + file LICENSE | Apache License 2.0
-URL: https://github.com/wickra-lib/wickra-feature-store
+URL: https://feature-store.wickra.org, https://github.com/wickra-lib/wickra-feature-store
 BugReports: https://github.com/wickra-lib/wickra-feature-store/issues
 Depends: R (>= 4.1)
 Encoding: UTF-8

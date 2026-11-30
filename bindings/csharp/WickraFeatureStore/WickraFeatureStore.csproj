@@ -14,7 +14,7 @@
     <Authors>kingchenc</Authors>
     <Description>Build deterministic, ML-ready feature matrices for .NET over the Wickra C ABI: describe a feature spec once and fold OHLCV candles into a byte-identical feature matrix across every language binding.</Description>
     <PackageLicenseExpression>MIT OR Apache-2.0</PackageLicenseExpression>
-    <PackageProjectUrl>https://github.com/wickra-lib/wickra-feature-store</PackageProjectUrl>
+    <PackageProjectUrl>https://feature-store.wickra.org</PackageProjectUrl>
     <RepositoryUrl>https://github.com/wickra-lib/wickra-feature-store</RepositoryUrl>
     <RepositoryType>git</RepositoryType>
     <PackageTags>trading;features;machine-learning;determinism;ffi;native</PackageTags>
