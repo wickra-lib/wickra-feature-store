@@ -1,11 +1,12 @@
 # Wickra Feature Store examples — R
 
-Runnable R examples for the [Wickra Feature Store R binding](../../bindings/r). The package compiles a thin
-`.Call` glue layer against the C ABI library, so build the library and install
-the package first (the CI examples job does exactly this):
+`build_features.R` prints the matrix the [R package](../../bindings/r) returns for six
+candles. For a run against this checkout:
 
 ```bash
 cargo build -p wickra-feature-store-c --release
+export WKFEATURESTORE_INC="$PWD/bindings/c/include" WKFEATURESTORE_LIB="$PWD/target/release"
+export LD_LIBRARY_PATH="$WKFEATURESTORE_LIB:$LD_LIBRARY_PATH"     # on Windows: PATH
 R CMD INSTALL bindings/r
 ```
 
@@ -19,4 +20,4 @@ Rscript examples/r/build_features.R
 
 | Example | What it does |
 |---------|--------------|
-| `build_features.R` | A runnable R example: build a feature matrix through the binding. |
+| `build_features.R` | Shows the JSON; `jsonlite::fromJSON` would turn its `data` into a matrix. |

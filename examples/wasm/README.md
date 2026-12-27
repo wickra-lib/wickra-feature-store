@@ -1,43 +1,31 @@
 # Wickra Feature Store WASM examples
 
-Browser demos for the [Wickra Feature Store WASM binding](../../bindings/wasm): an HTML page whose module script
-loads the package the same way (`init()`, then construct), builds the same
-object every other binding builds and prints the same output into the page, so
-the pattern transfers one-to-one to your own page.
+`build.html` shows what a feature matrix looks like: six rows, three columns, and the empty
+cells where an average is still warming up or a return has no future.
 
 ## Build
 
-The WASM module ships as a `wasm-pack` `--target web` bundle. Build it once from
-the repository root:
-
 ```bash
-wasm-pack build bindings/wasm --target web
+wasm-pack build bindings/wasm --target web     # build.html imports it from bindings/wasm/pkg
 ```
 
 ## Serve
 
-ES modules and `fetch()` both need a real HTTP origin, not `file://`. Any static
-server from the repository root works:
-
 ```bash
-# Python:
-python -m http.server 8000
-
-# Or Node:
-npx http-server -p 8000
+python -m http.server 8000     # in the repository root
 ```
 
-Then open the demo at `http://localhost:8000/examples/wasm/<file>`. CI cannot open
-a browser; it extracts the `<script type="module">` and parses it with
-`node --check`, so a broken edit fails there rather than in a reader's tab.
+Then open <http://localhost:8000/examples/wasm/build.html>. From `file://` the browser
+would block the module.
 
 ## Demos
 
 | Demo | What it shows |
 |------|---------------|
-| `build.html` | A runnable example against this binding. |
+| `build.html` | The matrix as a table. Add a feature to the spec in its source and a column appears. |
 
 ## See also
 
-- [`bindings/wasm/README.md`](../../bindings/wasm/README.md) — install, quick start and the API of the package.
-- [`examples/README.md`](../README.md) — the same example in every other language.
+- [`bindings/wasm/README.md`](../../bindings/wasm/README.md) — from npm, with a bundler and
+  without `init()`.
+- [`docs/FEATURES.md`](../../docs/FEATURES.md) — what else can be a column.

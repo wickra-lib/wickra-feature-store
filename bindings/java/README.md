@@ -13,18 +13,14 @@
 
 **Turn OHLCV and microstructure event streams into ML-ready feature matrices over 495 O(1) streaming indicators — for Java. `org.wickra:wickra-feature-store` — prebuilt native library inside the jar, no JNI, no system dependencies.**
 
-JVM bindings for the Wickra feature-matrix core over its C ABI hub, using the
-Foreign Function & Memory API (FFM / Panama). A `FeatureStore` is built from a
-spec JSON and driven over a JSON boundary, so the result is byte-identical to
-every other Wickra Feature Store binding.
+A feature step for a JVM pipeline: candles of many symbols go in as one JSON object, a
+matrix with columns, row index and labels comes out, and no indicator has to be
+reimplemented in Java.
 
 ## Requirements
 
-- JDK 22+ (the FFM API is stable since Java 22). Run with
-  `--enable-native-access=ALL-UNNAMED`.
-- The native C ABI library, built by `cargo build -p wickra-feature-store-c`.
-  The binding loads it from the directory named by the `native.lib.dir` system
-  property (the Maven build points it at the workspace `target/debug`).
+JDK 22 or later. Pass `--enable-native-access=ALL-UNNAMED` to the JVM that runs your job,
+otherwise it prints a warning about the native core.
 
 ## Install
 
@@ -44,8 +40,9 @@ Gradle:
 implementation("org.wickra:wickra-feature-store:0.2.3")
 ```
 
-The native library ships prebuilt per platform inside the jar and is
-extracted automatically on first use. There is nothing to compile.
+The jar has the core for all platforms and unpacks the right one when the class is loaded.
+In a checkout, `cargo build -p wickra-feature-store-c` builds it and
+`-Dnative.lib.dir=target/debug` points to it.
 
 ## Quick start
 
@@ -65,50 +62,28 @@ try (FeatureStore store = new FeatureStore(spec)) {
 
 ### Surface
 
-- **`new FeatureStore(String specJson)`** — build a feature store from a spec
-  JSON. Throws `IllegalArgumentException` if the spec is invalid. Implements
-  `AutoCloseable`; use try-with-resources.
-- **`String command(String cmdJson)`** — apply a command envelope
-  (`{"cmd":"...", ...}`) and return the response JSON. Commands: `set_spec`,
-  `push`, `push_batch`, `build`, `build_batch`, `labels`, `reset`, `version`.
-- **`static String version()`** — the crate version.
-
-Domain errors (a bad command, an unknown command name) come back as an
-`{"ok": false, "error": ...}` response, not as an exception. Exceptions are
-reserved for an invalid spec at construction and hard failures at the C ABI
-boundary. Arrow / Parquet output is a binary file format and is not available
-over this JSON surface; use the `wickra-feature-store` CLI for columnar output.
+With a single candle the average is `null`, and so is the return of the next bar; give it
+a history and both fill up. A constructor that throws `IllegalArgumentException` did not
+like the spec. A command it did not like is told in the answer, `"ok":false` with an
+`error`. The commands:
+[STREAMING.md](https://github.com/wickra-lib/wickra-feature-store/blob/main/docs/STREAMING.md#command-boundary).
 
 ### Determinism
 
-The response bytes are identical across languages and between the parallel and
-sequential build paths, because the whole feature fold lives once in the Rust
-core and this binding forwards its JSON verbatim.
+Read `data` as it comes. Numbers are rounded to eight decimals, `NaN` is `null`, and the
+rows are sorted by symbol, then by bar, on every run.
 
 ## Benchmark
 
-Every binding forwards to the same data-driven Rust core, so what this one adds is
-the call overhead of the Java Foreign Function & Memory API over the C ABI, not a different result. The core's throughput is
-measured by the repository's benchmark suite and the nightly `bench.yml` run; the
-numbers, the machine and how to reproduce them are in the repository
-[BENCHMARKS.md](https://github.com/wickra-lib/wickra-feature-store/blob/main/BENCHMARKS.md).
+A label adds little: five columns for a thousand symbols take the core 99 ms without one
+and 126.5 ms with a forward return
+([BENCHMARKS.md](https://github.com/wickra-lib/wickra-feature-store/blob/main/BENCHMARKS.md)).
 
 ## Documentation
 
-The full guide, the spec reference and the API documentation live in the main
-repository and the documentation site:
-
-- **Repository:** <https://github.com/wickra-lib/wickra-feature-store>
-- **Docs** (guides, spec reference, cookbook): <https://feature-store.wickra.org>
 - **Java API page:** <https://feature-store.wickra.org/api/java>
-- **Runnable example:** [`examples/java/`](https://github.com/wickra-lib/wickra-feature-store/tree/main/examples/java)
-
-- The main project: <https://github.com/wickra-lib/wickra-feature-store>
-- Documentation: <https://wickra.org>
-
-Wickra Feature Store ships native bindings for Python, Node.js, WASM and Rust, plus a C ABI hub that any
-C-capable language (C, C++, C#, Go, Java, R) links against — all forwarding to the
-same data-driven, `unsafe`-forbidden Rust core.
+- **Example:** [`examples/java/BuildFeatures.java`](https://github.com/wickra-lib/wickra-feature-store/blob/main/examples/java/BuildFeatures.java)
+- **The matrix as JSON, field by field:** [OUTPUT_FORMATS.md](https://github.com/wickra-lib/wickra-feature-store/blob/main/docs/OUTPUT_FORMATS.md)
 
 ## Security
 

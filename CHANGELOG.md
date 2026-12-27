@@ -14,6 +14,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   which first downloads maven-help-plugin from Central; under Central's
   throttling (429) that download failed a release's Maven job. The version is
   now read from `bindings/java/pom.xml` directly.
+- **The READMEs say what this repository has.** The Go quick start imports the module
+  `go get` installs, `wickra-feature-store-go`; the library crate is
+  `wickra-feature-store-core`; the command line tool writes Parquet only with
+  `--features arrow`; the npm WebAssembly package is wasm-pack's bundler build without
+  `init()`; the R example names the two variables `configure` reads.
+- **Dependency updates from Dependabot (#127-#130):** `@napi-rs/cli` 3.11.1 and
+  `es-toolkit` 1.54.0 in the Node.js lock file, `Microsoft.NET.Test.Sdk` 18.12.0 and
+  twelve GitHub Actions.
+
+### Security
+
+- **`Cargo.lock` takes `serde_json` 1.0.157, `serde` 1.0.230 and
+  `pin-project-lite` 0.2.19:** `cargo deny check` failed on the advisories of
+  `serde_json` 1.0.154 (RUSTSEC-2026-0649, -0650, -0659) and on the yanked
+  `serde` 1.0.229.
 
 ## [0.2.3] - 2026-11-27
 

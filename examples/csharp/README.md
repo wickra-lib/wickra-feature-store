@@ -1,15 +1,14 @@
 # Wickra Feature Store examples — C#
 
-Runnable C# examples for the [Wickra Feature Store C# binding](../../bindings/csharp). The binding consumes the C ABI
-library through P/Invoke, so build it once before running anything:
+`BuildFeatures/Program.cs` turns two arrays of closing prices into a labelled matrix with
+the [C# binding](../../bindings/csharp). The core comes from your checkout, so build it
+once:
 
 ```bash
 cargo build -p wickra-feature-store-c --release
 ```
 
 ## Run
-
-As the CI examples job runs it, from the repository root:
 
 ```bash
 dotnet run --project examples/csharp/BuildFeatures
@@ -19,4 +18,4 @@ dotnet run --project examples/csharp/BuildFeatures
 
 | Example | What it does |
 |---------|--------------|
-| `BuildFeatures/Program.cs` | A runnable .NET example: build a feature matrix through the binding. |
+| `BuildFeatures/Program.cs` | Reads the number of rows from the JSON and prints all of it. |

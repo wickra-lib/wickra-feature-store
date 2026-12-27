@@ -13,33 +13,26 @@
 
 **Turn OHLCV and microstructure event streams into ML-ready feature matrices over 495 O(1) streaming indicators — for WASM. `npm install wickra-feature-store-wasm` — pure WebAssembly, runs anywhere a modern JS engine does.**
 
-WebAssembly bindings for the Wickra feature-matrix core, compiled from Rust with
-[wasm-bindgen](https://wasm-bindgen.github.io/wasm-bindgen/). A `FeatureStore` is
-built from a spec JSON and driven by command JSONs over a JSON boundary, so a
-browser front-end runs against the exact same core as every other Wickra Feature
-Store binding.
+A model that runs in the page, with TensorFlow.js or ONNX Runtime Web, needs its inputs in
+the page too. This module computes them from the candles the page has already loaded.
 
 ## Install
 
 ```bash
-npm install wickra-feature-store-wasm
+npm install wickra-feature-store-wasm     # wasm-pack's bundler build, for Vite or webpack
 ```
 
 ### Building from this repository (contributors)
 
 ```bash
-wasm-pack build --target web      # for a browser bundler
+wasm-pack build --target web      # without a bundler: import init and await it first
 wasm-pack build --target nodejs   # for node:test / Node.js
 ```
-
-The output lands in `pkg/`.
 
 ## Quick start
 
 ```js
-import init, { FeatureStore } from "wickra-feature-store-wasm";
-
-await init();
+import { FeatureStore } from "wickra-feature-store-wasm";
 
 const spec = JSON.stringify({
   universe: ["AAA"],
@@ -64,50 +57,27 @@ console.log(matrix.columns); // ['Sma(2)', 'price.close', 'fwd_return(1)']
 
 ### Surface
 
-- **`new FeatureStore(specJson)`** — build a feature store from a spec JSON
-  (throws if the spec is invalid).
-- **`store.command(cmdJson) -> string`** — apply a command envelope
-  (`{"cmd":"...", ...}`) and return the response JSON. Commands: `set_spec`,
-  `push`, `push_batch`, `build`, `build_batch`, `labels`, `reset`, `version`.
-- **`store.version() -> string`** and the module-level **`version()`** — the
-  crate version.
-
-An invalid spec, a malformed command, or an unknown command name throws; a
-successful command returns the response JSON.
-
-Arrow / Parquet output is a native-only binary format and is **not** available in
-the browser; use the `wickra-feature-store` CLI for columnar output.
+Whatever is wrong throws, in the constructor as in `command`. `matrix.data` holds arrays of
+numbers and `null`; flatten it into a `Float32Array` and it is a tensor. `store.free()`
+gives the memory back. The commands, among them `push` for one bar at a time:
+[STREAMING.md](https://github.com/wickra-lib/wickra-feature-store/blob/main/docs/STREAMING.md#command-boundary).
 
 ### Determinism
 
-The feature fold runs sequentially in the browser sandbox (no rayon thread pool),
-which is byte-identical to the native run — the exact cross-language golden
-invariant. The response bytes match every other binding.
+The symbols are folded one by one here and on all cores natively, and the matrix is the
+same: a training run on a server and a prediction in the page agree on their inputs.
 
 ## Benchmark
 
-Every binding forwards to the same data-driven Rust core, so what this one adds is
-the call overhead of wasm-bindgen, not a different result. The core's throughput is
-measured by the repository's benchmark suite and the nightly `bench.yml` run; the
-numbers, the machine and how to reproduce them are in the repository
-[BENCHMARKS.md](https://github.com/wickra-lib/wickra-feature-store/blob/main/BENCHMARKS.md).
+No browser has been timed. The native, parallel build needs 9.9 ms for a hundred symbols
+and five columns; expect more on the page's single thread
+([BENCHMARKS.md](https://github.com/wickra-lib/wickra-feature-store/blob/main/BENCHMARKS.md)).
 
 ## Documentation
 
-The full guide, the spec reference and the API documentation live in the main
-repository and the documentation site:
-
-- **Repository:** <https://github.com/wickra-lib/wickra-feature-store>
-- **Docs** (guides, spec reference, cookbook): <https://feature-store.wickra.org>
 - **WebAssembly API page:** <https://feature-store.wickra.org/api/wasm>
-- **Runnable example:** [`examples/wasm/`](https://github.com/wickra-lib/wickra-feature-store/tree/main/examples/wasm)
-
-- The main project: <https://github.com/wickra-lib/wickra-feature-store>
-- Documentation: <https://wickra.org>
-
-Wickra Feature Store ships native bindings for Python, Node.js, WASM and Rust, plus a C ABI hub that any
-C-capable language (C, C++, C#, Go, Java, R) links against — all forwarding to the
-same data-driven, `unsafe`-forbidden Rust core.
+- **A page that draws the matrix:** [`examples/wasm/build.html`](https://github.com/wickra-lib/wickra-feature-store/blob/main/examples/wasm/build.html)
+- **Formats that work without a file system:** [OUTPUT_FORMATS.md](https://github.com/wickra-lib/wickra-feature-store/blob/main/docs/OUTPUT_FORMATS.md)
 
 ## Security
 

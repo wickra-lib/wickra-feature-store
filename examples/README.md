@@ -20,9 +20,9 @@ rows: 6
 {"columns":["Sma(2)","price.close","fwd_return(1)"], ...}
 ```
 
-## Rust — `examples/rust/`
+The commands start from the repository root.
 
-As the CI examples job runs it, from the repository root:
+## Rust — `examples/rust/`
 
 ```bash
 cargo run -q -p wickra-feature-store-example
@@ -30,14 +30,12 @@ cargo run -q -p wickra-feature-store-example
 
 | Example | What it does |
 | --- | --- |
-| `src/main.rs` | A runnable Rust example: build a feature matrix from a small universe with the native `build` API and print the resulting matrix JSON. |
+| `src/main.rs` | `build(&data, &spec)` on Rust types, then `to_json`. |
 
 ## C / C++ — `examples/c/`
 
-Build the library first (`cargo build -p wickra-feature-store-c --release`), then build and run
-the examples via CMake, as the CI C ABI job does:
-
 ```bash
+cargo build -p wickra-feature-store-c --release
 cmake -S examples/c -B examples/c/build
 cmake --build examples/c/build --config Release
 ctest --test-dir examples/c/build -C Release --output-on-failure
@@ -45,36 +43,32 @@ ctest --test-dir examples/c/build -C Release --output-on-failure
 
 | Example | What it does |
 | --- | --- |
-| `build_features.c` | A minimal C example: build a feature matrix through the wickra-feature-store |
-| `build_features.cpp` | A minimal C++ example: build a feature matrix over a two-symbol universe. |
+| `build_features.c` | Asks for the length of the matrix, allocates, prints. |
+| `build_features.cpp` | Gets the matrix as a `std::string`. |
 
 ## C# — `examples/csharp/`
 
-As the CI examples job runs it, from the repository root:
-
 ```bash
+cargo build -p wickra-feature-store-c --release
 dotnet run --project examples/csharp/BuildFeatures
 ```
 
 | Example | What it does |
 | --- | --- |
-| `BuildFeatures/Program.cs` | A runnable .NET example: build a feature matrix through the binding. |
+| `BuildFeatures/Program.cs` | Serializes the candles from two arrays of closes. |
 
 ## Go — `examples/go/`
 
-As the CI examples job runs it, from the repository root:
-
 ```bash
+cargo build -p wickra-feature-store-c --release      # then stage it, see examples/go/README.md
 cd examples/go && go run .
 ```
 
 | Example | What it does |
 | --- | --- |
-| `build_features.go` | A runnable Go example: build a feature matrix through the binding. |
+| `build_features.go` | One `build_batch` for both symbols. |
 
 ## R — `examples/r/`
-
-As the CI examples job runs it, from the repository root:
 
 ```bash
 R CMD INSTALL bindings/r
@@ -83,40 +77,37 @@ Rscript examples/r/build_features.R
 
 | Example | What it does |
 | --- | --- |
-| `build_features.R` | A runnable R example: build a feature matrix through the binding. |
+| `build_features.R` | Writes the candles with a small helper, `candle(ts, close)`. |
 
 ## Java — `examples/java/`
 
-As the CI examples job runs it, from the repository root:
-
 ```bash
+cargo build -p wickra-feature-store-c --release
 mvn -f bindings/java/pom.xml -q package -DskipTests
 javac -cp bindings/java/target/classes examples/java/BuildFeatures.java -d examples/java/out
-java --enable-native-access=ALL-UNNAMED  -Dnative.lib.dir="$PWD/target/release"  -cp "bindings/java/target/classes:examples/java/out" BuildFeatures
+java --enable-native-access=ALL-UNNAMED -Dnative.lib.dir="$PWD/target/release" \
+     -cp "bindings/java/target/classes:examples/java/out" BuildFeatures
 ```
 
 | Example | What it does |
 | --- | --- |
-| `BuildFeatures.java` | A runnable Java example: build a feature matrix through the binding. |
+| `BuildFeatures.java` | Runs without a JSON library. |
 
 ## Python — `examples/python/`
 
-As the CI examples job runs it, from the repository root:
-
 ```bash
-python -m pip install --require-hashes -r .github/requirements/ci-dev-py3.txt
-( cd bindings/python && maturin build --release --out dist )
-python -m pip install --no-index --find-links bindings/python/dist wickra-feature-store
+pip install wickra-feature-store
 python examples/python/build_features.py
 ```
 
 | Example | What it does |
 | --- | --- |
-| `build_features.py` | A runnable Python example: build a feature matrix through the binding. |
+| `build_features.py` | Prints columns, row count and the JSON; two more lines make it a DataFrame. |
 
 ## Node.js — `examples/node/`
 
-As the CI examples job runs it, from the repository root:
+`package.json` there takes `wickra-feature-store` from `../../bindings/node`, which has to
+be built once:
 
 ```bash
 ( cd bindings/node && npm install --no-audit --no-fund && npx napi build --platform --release )
@@ -126,24 +117,32 @@ node examples/node/build_features.js
 
 | Example | What it does |
 | --- | --- |
-| `build_features.js` | A runnable Node.js example: build a feature matrix through the binding. |
+| `build_features.js` | Shows the columns as an array and the matrix as it was received. |
 
 ## WASM — `examples/wasm/`
 
-Build the WASM package, serve the repository root, and open the page in a browser;
-the module script inside it is what runs (CI parses it with `node --check`):
-
 ```bash
 wasm-pack build bindings/wasm --target web
-python -m http.server 8000     # then open http://localhost:8000/examples/wasm/
+python -m http.server 8000     # then open http://localhost:8000/examples/wasm/build.html
 ```
 
 | Example | What it does |
 | --- | --- |
-| `build.html` | A runnable example against this binding. |
+| `build.html` | Renders the six rows as an HTML table. |
 
 ## Example datasets
 
-The examples read from [`examples/data/`](data/): . The
-cross-language golden fixtures, which every binding is checked against byte for
-byte, live in [`../golden/`](../golden).
+[`data/`](data/) holds the same spec and candles as files, for the command line tool:
+
+```bash
+cargo run -p wickra-feature-store -- --spec examples/data/specs/momentum.json \
+  --data examples/data/universe --format csv
+```
+
+```text
+symbol,ts,Sma(2),price.close,fwd_return(1)
+AAA,1,,10,0.1
+AAA,2,10.5,11,0.09090909
+```
+
+A larger set, six symbols of 48 bars, is in [`../golden/data/`](../golden).

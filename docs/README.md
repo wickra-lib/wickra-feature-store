@@ -1,7 +1,8 @@
 # Documentation
 
-These pages are the guides that live beside the code, because they describe how
-this repository behaves and have to change in the same commit the behaviour does.
+What a spec can ask for and what the matrix then contains, column by column. Installing a
+package comes first and is explained at
+[feature-store.wickra.org](https://feature-store.wickra.org).
 
 | Page | What it answers |
 |------|-----------------|
@@ -13,30 +14,13 @@ this repository behaves and have to change in the same commit the behaviour does
 | [STREAMING.md](STREAMING.md) | Pushing bar by bar against building in batch, and where the two are identical |
 | [Cookbook.md](Cookbook.md) | Worked feature matrices |
 
-The API reference for each language is generated from the source rather than
-committed here — `cargo doc` for Rust, the `.d.ts` beside the Node binding, the
-docstrings in the Python module, the C header. Keeping a second copy in this
-repository would drift from the code that generates it, and a reader opening
-`docs/` would have no way to tell which copy was current.
-
-The indicator library the feature store resolves names through documents itself
-at <https://docs.wickra.org>.
-
-What stays here is what a generator cannot produce: the meaning of a field, the
-reason a case is refused rather than answered, and the worked examples.
-
-Elsewhere in the repository:
-
-- [`../ARCHITECTURE.md`](../ARCHITECTURE.md) — the crate and binding layout
-- [`../BENCHMARKS.md`](../BENCHMARKS.md) — what is measured and how
-- [`../golden/README.md`](../golden/README.md) — the cross-language corpus and how to regenerate it
-- [`../CONTRIBUTING.md`](../CONTRIBUTING.md) — how to build, test and propose a change
-- [`../THREAT_MODEL.md`](../THREAT_MODEL.md) — what the feature store does and does not touch
+For the inside of an indicator column, its formula and the bars it needs before the first
+value, see its page at [docs.wickra.org](https://docs.wickra.org/Indicators-Overview).
+How the crates divide the work is in [`../ARCHITECTURE.md`](../ARCHITECTURE.md).
 
 ## Editing the docs
 
-The documentation site is a separate git repository at
-`https://github.com/wickra-lib/wickra-feature-store-site`. Open a pull request there to
-propose changes; the site is built with VitePress and deploys to
-`feature-store.wickra.org`. The files in this directory change in the same commit as
-the code they describe.
+A column key such as `Macd(12,26,9).hist` is written into other people's datasets. A pull
+request that changes one, or a rounding or a `null`, says so here and re-blesses
+[`../golden/`](../golden/README.md). For the website there is
+[wickra-feature-store-site](https://github.com/wickra-lib/wickra-feature-store-site).

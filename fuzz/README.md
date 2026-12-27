@@ -1,26 +1,25 @@
 # Fuzzing Wickra Feature Store
 
-[`cargo-fuzz`](https://rust-fuzz.github.io/book/cargo-fuzz.html) harnesses for the parsing and stateful entry points of Wickra Feature Store. Fuzzing requires a nightly Rust toolchain; CI runs every target for 30 seconds on the family's pinned `nightly-2026-07-01`.
+A label looks some bars ahead, and near the end of a history there are none; a price can be
+zero, and a return divides by it. The targets here are run by
+[cargo-fuzz](https://rust-fuzz.github.io/book/cargo-fuzz.html) to find an index or a number
+nobody thought of.
 
 ## Setup
 
 ```bash
 cargo install cargo-fuzz
-rustup toolchain install nightly-2026-07-01
+rustup toolchain install nightly-2026-07-01     # what the fuzz job of ci.yml uses
 ```
-
-The date is the family's fuzz nightly, pinned in `ci.yml`: a rolling `nightly`
-regressed with a codegen ICE unrelated to this code, so every repository moves
-the date together, on purpose.
 
 ## Targets
 
 | Target | What it exercises |
 | --- | --- |
-| `spec_parse` | The spec-parsing surface: arbitrary bytes are parsed as a `FeatureSpec` (JSON). |
-| `feature_eval` | The feature/label column-key surface: arbitrary bytes are parsed as a `Feature` or `Label` (JSON), and their canonical keys are computed. |
-| `build_matrix` | The numeric fold: arbitrary bytes become a candle path that is folded through a fixed multi-feature, multi-label spec. |
-| `label_compute` | The label formulas directly: arbitrary bytes become price arrays and an (index, horizon) pair fed to `forward_return` and `triple_barrier`. |
+| `spec_parse` | Arbitrary bytes as a `FeatureSpec`. |
+| `feature_eval` | Arbitrary bytes as one feature or label, and the column key made from it. |
+| `build_matrix` | An arbitrary price path through a fixed spec; the matrix must keep its shape. |
+| `label_compute` | `forward_return` and `triple_barrier` with any index and horizon; out of range is `NaN`. |
 
 ## Run
 
@@ -32,12 +31,8 @@ cargo +nightly-2026-07-01 fuzz run --target x86_64-unknown-linux-gnu build_matri
 cargo +nightly-2026-07-01 fuzz run --target x86_64-unknown-linux-gnu label_compute
 ```
 
-Each run continues until a crash is found or it is interrupted. A short
-time-boxed smoke run is what CI does:
+A target runs until it finds a panic or you interrupt it. CI grants half a minute:
 
 ```bash
 cargo +nightly-2026-07-01 fuzz run --target x86_64-unknown-linux-gnu spec_parse -- -max_total_time=30
 ```
-
-The expectation for every target is that it never panics: malformed or
-adversarial input must surface as an `Err` or an in-band error, never a crash.

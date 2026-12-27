@@ -13,23 +13,14 @@
 
 **Turn OHLCV and microstructure event streams into ML-ready feature matrices over 495 O(1) streaming indicators — for Node.js. `npm install wickra-feature-store` — prebuilt native binary, no system dependencies.**
 
-Node.js bindings for the Wickra feature-matrix core, powered by Rust via
-[napi-rs](https://napi.rs/). A `FeatureStore` is built from a spec JSON and driven
-by command JSONs over a JSON boundary, so the result is byte-identical to every
-other Wickra Feature Store binding.
+Your prediction service speaks JavaScript, your model was trained elsewhere. The spec from
+the training run gives this package everything it needs to compute the same inputs here.
 
 ## Install
 
 ```bash
-npm install wickra-feature-store
+npm install wickra-feature-store     # Node.js 22 or newer; x64 and arm64 on Linux, macOS and Windows
 ```
-
-The native addon ships as a prebuilt binary per platform (Linux, macOS,
-Windows — x64 and arm64), selected automatically through optional
-dependencies. There is nothing to compile.
-
-The correct prebuilt native binary is pulled in automatically as an optional
-dependency for your platform.
 
 ### Building from this repository (contributors)
 
@@ -71,49 +62,28 @@ console.log(matrix.columns); // ['Sma(2)', 'price.close', 'fwd_return(1)']
 
 ### Surface
 
-- **`new FeatureStore(specJson)`** — build a feature store from a spec JSON
-  (throws if the spec is invalid).
-- **`store.command(cmdJson) -> string`** — apply a command envelope
-  (`{"cmd":"...", ...}`) and return the response JSON. Commands: `set_spec`,
-  `push`, `push_batch`, `build`, `build_batch`, `labels`, `reset`, `version`.
-- **`store.version() -> string`** — the crate version.
-
-An invalid spec, a malformed command, or an unknown command name throws; a
-successful command returns the response JSON.
-
-Arrow / Parquet output is a binary file format and is not available over this
-JSON surface; use the `wickra-feature-store` CLI for columnar output.
+In a service keep one store, `push` the bars as they close and `build` for a prediction.
+Those two and the rest are in
+[STREAMING.md](https://github.com/wickra-lib/wickra-feature-store/blob/main/docs/STREAMING.md#command-boundary).
+Both the constructor and `command` throw when something is wrong, an unknown command
+included, so one `try` around them is enough.
 
 ### Determinism
 
-The response bytes are identical across languages and between the parallel and
-sequential build paths, because the whole feature fold lives once in the Rust
-core and this binding forwards its JSON verbatim.
+The matrix comes back as a string on purpose: compare or hash that, and a Python job and
+this service can be checked against each other without parsing a number.
 
 ## Benchmark
 
-Every binding forwards to the same data-driven Rust core, so what this one adds is
-the call overhead of napi-rs, not a different result. The core's throughput is
-measured by the repository's benchmark suite and the nightly `bench.yml` run; the
-numbers, the machine and how to reproduce them are in the repository
-[BENCHMARKS.md](https://github.com/wickra-lib/wickra-feature-store/blob/main/BENCHMARKS.md).
+`command` returns when the matrix is finished: about 10 ms for a hundred symbols and five
+columns, 322 for a thousand and twenty. Give large ones to a worker thread
+([BENCHMARKS.md](https://github.com/wickra-lib/wickra-feature-store/blob/main/BENCHMARKS.md)).
 
 ## Documentation
 
-The full guide, the spec reference and the API documentation live in the main
-repository and the documentation site:
-
-- **Repository:** <https://github.com/wickra-lib/wickra-feature-store>
-- **Docs** (guides, spec reference, cookbook): <https://feature-store.wickra.org>
 - **Node.js API page:** <https://feature-store.wickra.org/api/node>
-- **Runnable example:** [`examples/node/`](https://github.com/wickra-lib/wickra-feature-store/tree/main/examples/node)
-
-- The main project: <https://github.com/wickra-lib/wickra-feature-store>
-- Documentation: <https://wickra.org>
-
-Wickra Feature Store ships native bindings for Python, Node.js, WASM and Rust, plus a C ABI hub that any
-C-capable language (C, C++, C#, Go, Java, R) links against — all forwarding to the
-same data-driven, `unsafe`-forbidden Rust core.
+- **Example:** [`examples/node/build_features.js`](https://github.com/wickra-lib/wickra-feature-store/blob/main/examples/node/build_features.js)
+- **Scaling, and when to do it yourself:** [SCALING.md](https://github.com/wickra-lib/wickra-feature-store/blob/main/docs/SCALING.md)
 
 ## Security
 

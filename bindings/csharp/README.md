@@ -13,42 +13,40 @@
 
 **Turn OHLCV and microstructure event streams into ML-ready feature matrices over 495 O(1) streaming indicators — for C#. `dotnet add package Wickra.FeatureStore` — prebuilt native library, no system dependencies.**
 
-.NET bindings for [`wickra-feature-store`](https://github.com/wickra-lib/wickra-feature-store)
-over the C ABI hub, via source-generated P/Invoke. Build a `FeatureStore` from a
-spec JSON, drive it with command JSON and read back the feature matrix — the same
-protocol the CLI and every other binding speak, returning the same bytes.
+Rows for an ONNX or ML.NET model, straight from candles. Push each bar as it closes and
+build: the last row is what the model wants to see now.
 
 ## Install
 
 ```bash
-dotnet add package Wickra.FeatureStore
+dotnet add package Wickra.FeatureStore     # .NET 8 or later
 ```
 
-The native library ships prebuilt per platform under `runtimes/<rid>/native/`,
-selected automatically. There is nothing to compile. Targets .NET 8 and later.
-
-Requires .NET 8+. The native library (`wickra_feature_store`) must be resolvable
-on the loader path — `PATH` on Windows, `LD_LIBRARY_PATH` on Linux,
-`DYLD_LIBRARY_PATH` on macOS — or beside the assembly, where the bundled
-resolver finds it.
+.NET finds the native core for your platform inside the package. In a checkout build it
+with `cargo build -p wickra-feature-store-c --release`.
 
 ## Quick start
 
 ```csharp
+using System.Text.Json;
 using Wickra.FeatureStore;
 
 const string spec = """
-{"universe":["AAA"],"timeframe":"1h",
- "features":[{"kind":"indicator","name":"Rsi","params":[14]},
-             {"kind":"price","field":"close"}],
- "labels":[{"kind":"forward_return","horizon":5}]}
+{"universe":["AAA"],
+ "features":[{"kind":"indicator","name":"Sma","params":[2]},
+             {"kind":"price","field":"close"}]}
 """;
 
 using var store = new FeatureStore(spec);
-store.Command("""{"cmd":"push","symbol":"AAA","candle":{"ts":1700000000,
-  "open":100,"high":101,"low":99,"close":100.5,"volume":1000}}""");
-string matrix = store.Command("""{"cmd":"build"}""");
+store.Command("""{"cmd":"push","symbol":"AAA","candle":{"ts":1,"open":10,"high":10,"low":10,"close":10,"volume":1}}""");
+store.Command("""{"cmd":"push","symbol":"AAA","candle":{"ts":2,"open":11,"high":11,"low":11,"close":11,"volume":1}}""");
+
+using var matrix = JsonDocument.Parse(store.Command("""{"cmd":"build"}"""));
+Console.WriteLine(matrix.RootElement.GetProperty("data")[1]); // Sma(2) and the close of the newest bar
 ```
+
+The first row has `null` where the average is still warming up; with `"warmup":"skip"` in
+the spec such rows are left out.
 
 A column whose indicator reads a side feed — a reference series, a derivatives
 tick, an order book, the bar's trades, the market cross-section — needs that feed
@@ -56,27 +54,20 @@ supplied, either on the `push` (`"feeds":{…}`) or per symbol in a `build_batch
 payload. A spec naming one without it is refused by name rather than answered
 with a column that is `null` for its whole length.
 
+`ArgumentException` means the spec was not accepted. The eight commands are in
+[STREAMING.md](https://github.com/wickra-lib/wickra-feature-store/blob/main/docs/STREAMING.md#command-boundary).
+
 ## Benchmark
 
-Every binding forwards to the same data-driven Rust core, so what this one adds is
-the call overhead of `[LibraryImport]` P/Invoke over the C ABI, not a different result. The core's throughput is
-measured by the repository's benchmark suite and the nightly `bench.yml` run; the
-numbers, the machine and how to reproduce them are in the repository
-[BENCHMARKS.md](https://github.com/wickra-lib/wickra-feature-store/blob/main/BENCHMARKS.md).
+Writing a matrix of 200 symbols and eleven columns as JSON takes the core 118 ms, so ask for
+a trailing `window` in the spec when only the newest rows count
+([BENCHMARKS.md](https://github.com/wickra-lib/wickra-feature-store/blob/main/BENCHMARKS.md)).
 
 ## Documentation
 
-The full guide, the spec reference and the API documentation live in the main
-repository and the documentation site:
-
-- **Repository:** <https://github.com/wickra-lib/wickra-feature-store>
-- **Docs** (guides, spec reference, cookbook): <https://feature-store.wickra.org>
 - **C# API page:** <https://feature-store.wickra.org/api/csharp>
-- **Runnable example:** [`examples/csharp/`](https://github.com/wickra-lib/wickra-feature-store/tree/main/examples/csharp)
-
-Wickra Feature Store ships native bindings for Python, Node.js, WASM and Rust, plus a C ABI hub that any
-C-capable language (C, C++, C#, Go, Java, R) links against — all forwarding to the
-same data-driven, `unsafe`-forbidden Rust core.
+- **A labelled matrix for two symbols:** [`Program.cs`](https://github.com/wickra-lib/wickra-feature-store/blob/main/examples/csharp/BuildFeatures/Program.cs)
+- **Which indicator needs which feed:** [FEEDS.md](https://github.com/wickra-lib/wickra-feature-store/blob/main/docs/FEEDS.md)
 
 ## Security
 
