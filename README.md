@@ -17,7 +17,7 @@
 [![R-universe](https://raw.githubusercontent.com/wickra-lib/.github/main/profile/badges/wickra-feature-store/r-universe.svg)](https://wickra-lib.r-universe.dev)
 [![License: MIT OR Apache-2.0](https://raw.githubusercontent.com/wickra-lib/.github/main/profile/badges/wickra-feature-store/license.svg)](#license)
 [![OpenSSF Scorecard](https://raw.githubusercontent.com/wickra-lib/.github/main/profile/badges/wickra-feature-store/scorecard.svg)](https://scorecard.dev/viewer/?uri=github.com/wickra-lib/wickra-feature-store)
-[![OpenSSF Best Practices](https://raw.githubusercontent.com/wickra-lib/.github/main/profile/badges/wickra-feature-store/best-practices.svg)](https://www.bestpractices.dev)
+[![OpenSSF Best Practices](https://raw.githubusercontent.com/wickra-lib/.github/main/profile/badges/wickra-feature-store/best-practices.svg)](https://www.bestpractices.dev/projects/18838)
 [![Build provenance](https://raw.githubusercontent.com/wickra-lib/.github/main/profile/badges/wickra-feature-store/provenance.svg)](https://github.com/wickra-lib/wickra-feature-store/attestations)
 [![Docs](https://raw.githubusercontent.com/wickra-lib/.github/main/profile/badges/wickra-feature-store/docs.svg)](https://feature-store.wickra.org)
 [![Verified across 10 languages](https://raw.githubusercontent.com/wickra-lib/.github/main/profile/badges/wickra-feature-store/verified.svg)](golden/)
@@ -26,11 +26,9 @@
 
 **Turn OHLCV and microstructure event streams into ML-ready feature matrices over 495 O(1) streaming indicators — deterministic across ten languages.**
 
-> **▶ Live demos:** the backtester compiled to WebAssembly, an equity curve building bar by bar — **[backtest-live.wickra.org](https://backtest-live.wickra.org)**;
-> one StrategySpec side by side in Python, Rust, JS and Go — **[playground.wickra.org](https://playground.wickra.org)**;
-> all 515 indicators of the core over a real Binance feed — **[live.wickra.org](https://live.wickra.org)**. Zero backend, all of them.
-
-**Part of the [Wickra ecosystem](#ecosystem):** the same data-driven core and ten-language binding surface also power [wickra-exchange](https://github.com/wickra-lib/wickra-exchange), [wickra-backtest](https://github.com/wickra-lib/wickra-backtest), [wickra-terminal](https://github.com/wickra-lib/wickra-terminal) and 20 more — see [the full list](https://github.com/wickra-lib).
+A first matrix in your language: **[feature-store.wickra.org](https://feature-store.wickra.org)**.
+What a column named `Rsi(14)` holds, and from which bar on, is in the
+[indicator catalogue](https://docs.wickra.org/Indicators-Overview).
 
 Wickra Feature Store is one data-driven core, `wickra-feature-store-core`: a serde
 **`FeatureSpec`** is folded over each symbol's history with the
@@ -69,7 +67,7 @@ println!("{}", matrix.to_json());
 
 ## Status
 
-**0.2.3 — the current release.** The API is settling; the matrix format and
+**0.2.4 — the current release.** The API is settling; the matrix format and
 command protocol are stable and pinned by [golden tests](golden/).
 
 ## Documentation
@@ -94,6 +92,10 @@ wickra-feature-store --spec spec.json --data ./data            # JSON to stdout
 wickra-feature-store --spec spec.json --data ./data --format csv
 wickra-feature-store --spec spec.json --data ./data --format parquet --out features.parquet
 ```
+
+`cargo install wickra-feature-store --features arrow` installs the tool; without the
+feature it knows JSON and CSV only. To try it in a checkout, take
+`golden/specs/momentum_features.json` and `golden/data`.
 
 A spec lists the feature columns (in order) and the label columns:
 
@@ -130,24 +132,16 @@ target, Arrow and Parquet on native builds with the `arrow` feature.
 
 ## Use in any language
 
-The core is exposed as a JSON-over-C-ABI data API in ten languages: Rust, Python,
-Node.js and WASM natively, plus C, C++, C#, Go, Java and R over the C ABI hub. A
-`FeatureStore` handle plus `command(json) -> json` and `version` is the whole
-surface; the same spec and data produce a byte-identical matrix in every binding.
+Train in Python and serve from Go: the spec is a JSON file both can read, and the row a Go
+service computes for the newest bar is the row Python trained on. Where to begin:
 
-```bash
-cargo add wickra-feature-store           # Rust
-pip install wickra-feature-store         # Python
-npm install wickra-feature-store         # Node.js
-dotnet add package Wickra.FeatureStore   # C#
-go get github.com/wickra-lib/wickra-feature-store-go   # Go
-```
+- **the model side:** [Python](bindings/python/README.md) and [R](bindings/r/README.md)
+- **the serving side:** [Node.js](bindings/node/README.md), [Go](bindings/go/README.md),
+  [Java](bindings/java/README.md), [C#](bindings/csharp/README.md),
+  [C and C++](bindings/c/README.md), or the crate `wickra-feature-store-core`
+- **in the browser:** [WebAssembly](bindings/wasm/README.md)
 
-Java ships to Maven Central (`org.wickra:wickra-feature-store`), R to r-universe
-(`wickrafeaturestore`), and the C ABI ships as a per-platform library with a
-vendored header. Runnable programs for every language live under
-[`examples/`](examples/); each binding's `README.md` under [`bindings/`](bindings/)
-has install and API details.
+[`examples/`](examples/) has the same small matrix in each of them.
 
 ## Project layout
 
@@ -174,9 +168,8 @@ cargo build --workspace --all-features                 # Rust core + CLI + C ABI
 R CMD INSTALL bindings/r                               # R
 ```
 
-Each binding builds against the C ABI hub in `bindings/c`, so build that first —
-`cargo build -p wickra-feature-store-c` — and put the resulting library on the
-loader path.
+Before C#, Go, Java and R comes `cargo build -p wickra-feature-store-c`; they load the
+library it makes, so put it on the loader path.
 
 ## Testing
 
@@ -187,63 +180,35 @@ cargo clippy --workspace --all-targets --all-features -- -D warnings
 cargo fmt --all --check
 ```
 
-Every binding runs the same golden corpus from [`golden/`](golden/) and must
-produce the identical bytes; that corpus is the cross-language contract, not a
-per-language approximation. `python scripts/check_binding_surface.py` asserts the
-ten surfaces stayed in step.
+Each binding also builds the five matrices of [`golden/`](golden/), up to 288 rows over six
+symbols, and compares them with the stored ones byte for byte.
+`python scripts/check_binding_surface.py` asserts the ten surfaces stayed in step.
 
 ## Requirements
 
-- **Rust 1.86+** — the workspace MSRV; the Node binding needs **Rust 1.88**.
-- **Python 3.9+** — the Python binding.
-- **Node 22+** — the Node binding.
-- **Go 1.23+** — the Go binding.
-- **Java 22+** — the Java binding.
-- **R 4.1+** — the R package.
-
-Per-language toolchains are only needed to build that language's binding — see
-its `README.md`.
+To use a package: Python 3.9, Node.js 22, Go 1.23 with a C compiler, Java 22, .NET 8 or
+R 4.1, or later. To build the workspace: Rust 1.86, for the Node.js binding 1.88.
 
 ## Benchmarks
 
-The core cost is folding every symbol's history through its indicators and
-computing the labels at each bar. See [BENCHMARKS.md](BENCHMARKS.md) for the
-methodology and figures; run them with `cargo bench -p feature-store-bench`.
+A thousand symbols of 200 bars each become a matrix with five indicator columns in about
+99 ms, with twenty in about 322 ms (Criterion, Windows x86-64 laptop). Labels, JSON output
+and how to run it yourself: [BENCHMARKS.md](BENCHMARKS.md).
 
 ## Ecosystem
 
-Part of the [Wickra](https://github.com/wickra-lib/wickra) family — each one a
-data-driven core with a CLI and the same ten-language binding surface:
+The columns are computed by [**wickra**](https://github.com/wickra-lib/wickra) and looked
+up by name in the registry of
+[**wickra-backtest**](https://github.com/wickra-lib/wickra-backtest), so a feature that
+helps a model can become a rule of a strategy under the same name. Before and after a
+feature matrix come:
 
-- [**wickra**](https://github.com/wickra-lib/wickra) — main library (Rust core + Python / Node.js / WASM bindings + a C ABI for C / C++ / C# / Go / Java / R)
-- [**wickra-playground**](https://github.com/wickra-lib/wickra-playground) — a polyglot strategy playground: one StrategySpec live side by side in Python, Rust, JS and Go, entirely in the browser
-- [**wickra-exchange**](https://github.com/wickra-lib/wickra-exchange) — unified market-data + execution across ten crypto exchanges
-- [**wickra-backtest**](https://github.com/wickra-lib/wickra-backtest) — event-driven backtester over the Wickra core
-- [**wickra-terminal**](https://github.com/wickra-lib/wickra-terminal) — the trading terminal: a TUI and a browser renderer over the stack
-- [**wickra-xray**](https://github.com/wickra-lib/wickra-xray) — market-microstructure explorer: footprint, order-book heatmap, liquidation map, funding/OI divergence
-- [**wickra-radar**](https://github.com/wickra-lib/wickra-radar) — perp-universe alert radar: OI delta, funding flip, book imbalance, liquidation clusters, OI/price divergence
-- [**wickra-copilot**](https://github.com/wickra-lib/wickra-copilot) — local market copilot grounded in real order-book, liquidation and funding microstructure
-- [**wickra-shazam**](https://github.com/wickra-lib/wickra-shazam) — match an asset's current microstructure fingerprint against its entire history
-- [**wickra-benchmark**](https://github.com/wickra-lib/wickra-benchmark) — reproducible, golden-verified benchmark suite — recompute any (strategy, dataset, report) in ten languages and confirm it byte-for-byte
-- [**wickra-strategy-ci**](https://github.com/wickra-lib/wickra-strategy-ci) — Jest for trading strategies: golden-pin the report, catch regressions in CI, property-test against fuzzed data
-- [**wickra-verify**](https://github.com/wickra-lib/wickra-verify) — confirm or refute a claimed backtest report against its strategy and data, in ten languages
-- [**wickra-proof**](https://github.com/wickra-lib/wickra-proof) — Proof-of-Backtest: deterministic (spec, data) → report + blake3 hash, recomputable byte-for-byte in ten languages
-- [**wickra-zk**](https://github.com/wickra-lib/wickra-zk) — prove a backtest zero-knowledge — on-chain-verifiable performance without revealing the data or the strategy
-- [**wickra-impact**](https://github.com/wickra-lib/wickra-impact) — the backtester that knows you would have moved the market: agent-based fills on the real historical L2 order book
-- [**wickra-darwin**](https://github.com/wickra-lib/wickra-darwin) — evolutionary strategy search at hundreds of thousands of backtests per second, mutating and crossing JSON specs across the whole indicator registry
-- [**wickra-gym**](https://github.com/wickra-lib/wickra-gym) — a Gymnasium-compatible, microstructure-aware backtest environment with O(1) steps for deterministic RL rollouts
-- [**wickra-genome**](https://github.com/wickra-lib/wickra-genome) — a vector database of the whole market: every asset a live vector over the indicator registry, for similarity search, clustering and anomaly detection
-- [**wickra-timemachine**](https://github.com/wickra-lib/wickra-timemachine) — scrub the whole market like a video — every symbol, full order book, rewound to any moment via deterministic re-fold
-- [**wickra-synth**](https://github.com/wickra-lib/wickra-synth) — deterministic synthetic market microstructure: OHLCV, order book, trades and funding from a single seed
-- [**wickra-compile**](https://github.com/wickra-lib/wickra-compile) — compile a strategy spec into a standalone deployable: a WASM module, a self-contained binary, or a `no_std` artifact
-- [**wickra-embed**](https://github.com/wickra-lib/wickra-embed) — allocation-free, `no_std` streaming indicators for bare-metal and HFT, byte-for-byte identical to the core
-- [**wickra-pico**](https://github.com/wickra-lib/wickra-pico) — the O(1) indicator core running bare-metal on a $5 Raspberry Pi Pico — the LED blinks on the EMA cross
+- [**wickra-synth**](https://github.com/wickra-lib/wickra-synth) — candles from a seed,
+  when you need more history than there is.
+- [**wickra-gym**](https://github.com/wickra-lib/wickra-gym) — an environment for agents
+  that learn by acting instead of from labels.
 
-The screener's own guides live in [`docs/`](docs/) beside the code; its site,
-with the in-browser demo and the benchmark figures, is at
-[screener.wickra.org](https://screener.wickra.org). The indicator library's
-reference is at [docs.wickra.org](https://docs.wickra.org) and the org landing
-page at [wickra.org](https://wickra.org).
+More of the family: [github.com/wickra-lib](https://github.com/wickra-lib).
 
 ## Contributing
 

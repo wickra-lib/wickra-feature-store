@@ -13,19 +13,15 @@
 
 **Turn OHLCV and microstructure event streams into ML-ready feature matrices over 495 O(1) streaming indicators — for Python. `pip install wickra-feature-store` — prebuilt wheels for Linux, macOS and Windows, nothing to compile.**
 
-Python bindings for [wickra-feature-store](https://github.com/wickra-lib/wickra-feature-store),
-the data-driven feature-matrix core. Build a `FeatureStore` from a spec JSON,
-drive it with command JSONs, and read back feature matrices — the same command
-protocol every language binding speaks.
+`X` and `y` for scikit-learn, from candles, without a rolling window in pandas: name the
+indicators and the target in a spec, and read a DataFrame. The labels look ahead, the
+features never do.
 
 ## Install
 
 ```bash
-pip install wickra-feature-store
+pip install wickra-feature-store     # CPython 3.9 or newer; pandas is not required
 ```
-
-Pre-built wheels ship for Linux, macOS and Windows — there is nothing to
-compile and no C library to track down.
 
 ### Building from this repository (contributors)
 
@@ -70,35 +66,27 @@ print(matrix["columns"])  # ['Sma(2)', 'price.close', 'fwd_return(1)']
 
 ### API
 
-| Method | Description |
-|--------|-------------|
-| `FeatureStore(spec_json)` | Build a feature store from a spec JSON (raises `ValueError` if invalid). |
-| `store.command(cmd_json) -> str` | Apply a command JSON, return the response JSON. Commands: `set_spec`, `push`, `push_batch`, `build`, `build_batch`, `labels`, `reset`, `version`. |
-| `FeatureStore.version() -> str` | The library version. |
+`store.command` takes any of the eight commands in
+[STREAMING.md](https://github.com/wickra-lib/wickra-feature-store/blob/main/docs/STREAMING.md#command-boundary)
+and raises `ValueError` for one it cannot run, just as `FeatureStore` does for a spec it
+cannot read. Drop the rows whose label is missing before you fit: the last `horizon` bars
+of each symbol have no future yet.
 
-Arrow / Parquet output is a binary file format and is not available over this
-JSON surface; use the `wickra-feature-store` CLI for columnar output.
+For a dataset too large for JSON, let the
+[command line tool](https://github.com/wickra-lib/wickra-feature-store#quickstart) write
+Parquet and read that with `pandas.read_parquet`.
 
 ## Benchmark
 
-Every binding forwards to the same data-driven Rust core, so what this one adds is
-the call overhead of PyO3, not a different result. The core's throughput is
-measured by the repository's benchmark suite and the nightly `bench.yml` run; the
-numbers, the machine and how to reproduce them are in the repository
-[BENCHMARKS.md](https://github.com/wickra-lib/wickra-feature-store/blob/main/BENCHMARKS.md).
+200 000 bars, a thousand symbols of 200, with twenty indicators: 322 ms in the core. The
+way through JSON comes on top, 118 ms for 200 symbols and eleven columns
+([BENCHMARKS.md](https://github.com/wickra-lib/wickra-feature-store/blob/main/BENCHMARKS.md)).
 
 ## Documentation
 
-The full guide, the spec reference and the API documentation live in the main
-repository and the documentation site:
-
-- **Repository:** <https://github.com/wickra-lib/wickra-feature-store>
-- **Docs** (guides, spec reference, cookbook): <https://feature-store.wickra.org>
-- **Runnable example:** [`examples/python/`](https://github.com/wickra-lib/wickra-feature-store/tree/main/examples/python)
-
-Wickra Feature Store ships native bindings for Python, Node.js, WASM and Rust, plus a C ABI hub that any
-C-capable language (C, C++, C#, Go, Java, R) links against — all forwarding to the
-same data-driven, `unsafe`-forbidden Rust core.
+- **Python API page:** <https://feature-store.wickra.org/api/python>
+- **Example:** [`examples/python/build_features.py`](https://github.com/wickra-lib/wickra-feature-store/blob/main/examples/python/build_features.py)
+- **Forward return and triple barrier:** [LABELS.md](https://github.com/wickra-lib/wickra-feature-store/blob/main/docs/LABELS.md)
 
 ## Security
 

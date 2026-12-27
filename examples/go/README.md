@@ -1,17 +1,15 @@
 # Wickra Feature Store examples — Go
 
-Runnable Go examples for the [Wickra Feature Store Go binding](../../bindings/go). The binding links against the
-prebuilt C ABI library, so build and stage it once before running anything:
+`build_features.go` makes a matrix from raw JSON with the
+[Go binding](../../bindings/go). A checkout has no library in the module, so put one there:
 
 ```bash
 cargo build -p wickra-feature-store-c --release
-mkdir -p bindings/go/lib/linux_amd64
+mkdir -p bindings/go/lib/linux_amd64      # the directory of your GOOS_GOARCH
 cp target/release/libwickra_feature_store.so bindings/go/lib/linux_amd64/
 ```
 
 ## Run
-
-As the CI examples job runs it, from the repository root:
 
 ```bash
 cd examples/go && go run .
@@ -21,4 +19,4 @@ cd examples/go && go run .
 
 | Example | What it does |
 |---------|--------------|
-| `build_features.go` | A runnable Go example: build a feature matrix through the binding. |
+| `build_features.go` | Prints the version and six rows; `null` marks the warmup and the bars without a future. |

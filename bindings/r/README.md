@@ -13,38 +13,28 @@
 
 **Turn OHLCV and microstructure event streams into ML-ready feature matrices over 495 O(1) streaming indicators — for R. `install.packages("wickrafeaturestore", repos = "https://wickra-lib.r-universe.dev")` — over the C ABI via `.Call`, prebuilt library fetched on install.**
 
-R bindings for the Wickra feature-matrix core over its C ABI hub, via `.Call`.
-A store is built from a spec JSON and driven over a JSON boundary, so the result
-is byte-identical to every other Wickra Feature Store binding.
+A model matrix for market data: indicators as columns, bars of all symbols as rows, and a
+response that looks a few bars ahead. After `jsonlite::fromJSON` it is an ordinary R
+matrix for `glm`, `ranger` or whatever you fit.
 
 ## Install
-
-From r-universe:
 
 ```r
 install.packages("wickrafeaturestore", repos = "https://wickra-lib.r-universe.dev")
 ```
 
-The package's `configure` downloads the prebuilt C ABI library for this exact
-version from the GitHub release and bundles it, so an ordinary install needs
-nothing but a C toolchain (Rtools on Windows) for the thin `.Call` glue layer. To
-build against a local checkout instead, point it at the header and library with
-the environment variables below.
+You need R 4.1 or later and a C compiler, Rtools on Windows; the installation fetches the
+core that belongs to this version.
 
 ### Building from this repository (contributors)
 
-The C ABI header and shared library are provided out-of-tree through two
-environment variables (set by CI / the installer):
-
 ```bash
-export WKFEATURESTORE_INC=/path/to/bindings/c/include   # the header dir
-export WKFEATURESTORE_LIB=/path/to/target/release       # the library dir
+cargo build -p wickra-feature-store-c --release
+export WKFEATURESTORE_INC="$PWD/bindings/c/include"   # with both set, nothing is fetched
+export WKFEATURESTORE_LIB="$PWD/target/release"
 R CMD INSTALL bindings/r
-Rscript bindings/r/tests/run_tests.R
+Rscript bindings/r/tests/run_tests.R     # that folder on LD_LIBRARY_PATH, DYLD_LIBRARY_PATH or PATH
 ```
-
-At run time the loader must find the shared library on `LD_LIBRARY_PATH`
-(Linux), `DYLD_LIBRARY_PATH` (macOS) or `PATH` (Windows).
 
 ## Quick start
 
@@ -67,48 +57,26 @@ cat(response)
 
 ### Surface
 
-- **`wkfeaturestore_new(spec_json)`** — build a feature store from a spec JSON
-  (an external pointer; freed by a finalizer). Raises an R error if the spec is
-  invalid.
-- **`wkfeaturestore_command(store, cmd_json)`** — run a command envelope
-  (`{"cmd":"...", ...}`) and return the response JSON. Commands: `set_spec`,
-  `push`, `push_batch`, `build`, `build_batch`, `labels`, `reset`, `version`.
-- **`wkfeaturestore_version()`** — the crate version.
-
-Domain errors (a bad command, an unknown command name) come back as an
-`{"ok": false, "error": ...}` response, not as an R error. Arrow / Parquet output
-is a binary file format and is not available over this JSON surface; use the
-`wickra-feature-store` CLI for columnar output.
+`jsonlite::fromJSON(response)$data` is the matrix and `$columns` its column names; `null`
+becomes `NA`. The store is freed when R collects it. `wkfeaturestore_new` stops on a wrong
+spec, whereas a wrong command returns a string with `"ok":false`. All commands are in
+[STREAMING.md](https://github.com/wickra-lib/wickra-feature-store/blob/main/docs/STREAMING.md#command-boundary).
 
 ### Determinism
 
-The response bytes are identical across languages and between the parallel and
-sequential build paths, because the whole feature fold lives once in the Rust
-core and this binding forwards its JSON verbatim.
+Nothing here is random and nothing depends on the number of cores, so a matrix need not be
+saved to be reproducible; the spec and the candles are enough.
 
 ## Benchmark
 
-Every binding forwards to the same data-driven Rust core, so what this one adds is
-the call overhead of R's native `.Call` interface over the C ABI, not a different result. The core's throughput is
-measured by the repository's benchmark suite and the nightly `bench.yml` run; the
-numbers, the machine and how to reproduce them are in the repository
-[BENCHMARKS.md](https://github.com/wickra-lib/wickra-feature-store/blob/main/BENCHMARKS.md).
+About 13 ms in the core for a hundred symbols of 200 bars, five indicators and a forward
+return ([BENCHMARKS.md](https://github.com/wickra-lib/wickra-feature-store/blob/main/BENCHMARKS.md)).
 
 ## Documentation
 
-The full guide, the spec reference and the API documentation live in the main
-repository and the documentation site:
-
-- **Repository:** <https://github.com/wickra-lib/wickra-feature-store>
-- **Docs** (guides, spec reference, cookbook): <https://feature-store.wickra.org>
-- **Runnable example:** [`examples/r/`](https://github.com/wickra-lib/wickra-feature-store/tree/main/examples/r)
-
-- The main project: <https://github.com/wickra-lib/wickra-feature-store>
-- Documentation: <https://wickra.org>
-
-Wickra Feature Store ships native bindings for Python, Node.js, WASM and Rust, plus a C ABI hub that any
-C-capable language (C, C++, C#, Go, Java, R) links against — all forwarding to the
-same data-driven, `unsafe`-forbidden Rust core.
+- **R API page:** <https://feature-store.wickra.org/api/r>
+- **Example:** [`examples/r/build_features.R`](https://github.com/wickra-lib/wickra-feature-store/blob/main/examples/r/build_features.R)
+- **Choosing a response:** [LABELS.md](https://github.com/wickra-lib/wickra-feature-store/blob/main/docs/LABELS.md)
 
 ## Security
 

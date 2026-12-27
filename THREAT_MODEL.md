@@ -13,7 +13,7 @@ universe supplied by the caller — as it crosses the C ABI and WASM boundary.
 - The **integrity and determinism** of the `FeatureMatrix`: the same spec and data
   must always produce the same result, in every language.
 - The **host process** embedding a binding. A build must not be able to take it
-  down (panic across FFI, unbounded allocation) or read memory it should not.
+  down (a panic, an unbounded allocation) or read memory it should not.
 
 There is intentionally **no secret asset** — no API keys, no credentials, no
 order flow, no network path.
@@ -22,18 +22,18 @@ order flow, no network path.
 
 - **Caller → core.** Everything arriving through `FeatureStore::command` (spec, data,
   command) is untrusted and validated (`FeatureSpec::validate`) before use.
-- **Binding → C ABI hub.** The hub is the one place `unsafe` is allowed. It wraps
-  every call in `catch_unwind`, guards null pointers, and uses a length-out
-  buffer protocol so no panic or invalid pointer crosses into C / Go / C# / Java
-  / R.
+- **Binding → C ABI hub.** The hub is the one place `unsafe` is allowed. It refuses
+  null pointers and uses a length-out buffer protocol. A panic cannot unwind into C /
+  Go / C# / Java / R: the release profile is `panic = "abort"`, so it would end the
+  process.
 - **Local data only.** The feature store reads candle data the caller hands it —
   from memory, a CSV directory, or stdin — and never opens a network connection.
 
 ## Guarantees the code is held to
 
 - `unsafe_code = "forbid"` workspace-wide; only `bindings/c` re-allows it locally.
-- No panic crosses the FFI boundary; errors are returned as JSON, never as an
-  abort.
+- Bad input is answered with an error as JSON, not with a panic. Because a panic would
+  take the host process with it, the fuzz targets in CI look for one.
 - Parsing is bounded and total — a hostile spec or dataset yields an error, not
   an unbounded allocation or a hang.
 - The parallel (rayon) and sequential (WASM) build paths produce a byte-identical

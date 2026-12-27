@@ -1,6 +1,6 @@
 {
   "name": "wickra-feature-store-linux-x64-gnu",
-  "version": "0.2.3",
+  "version": "0.2.4",
   "description": "Native binding for wickra-feature-store (Linux x64 GNU). Installed automatically as an optional dependency of wickra-feature-store on matching platforms.",
   "main": "wickra-feature-store.linux-x64-gnu.node",
   "files": [
@@ -22,5 +22,5 @@
     "type": "git",
     "url": "https://github.com/wickra-lib/wickra-feature-store"
   },
-  "homepage": "https://github.com/wickra-lib/wickra-feature-store"
+  "homepage": "https://feature-store.wickra.org"
 }

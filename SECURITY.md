@@ -9,12 +9,12 @@ The attack surface is therefore narrow — principally the parsing of untrusted
 
 ## Supported versions
 
-Security fixes land on `main` and ship in the next release. `0.2.3` is the
-first published release; no earlier version exists to support.
+Security fixes land on `main` and ship in the next release. Older releases than
+`0.2.4` get none: upgrade first, then report what is left.
 
 | Version | Supported |
 |---------|-----------|
-| 0.2.3 (latest) | ✅ |
+| 0.2.4 (latest) | ✅ |
 
 ## Reporting a vulnerability
 
@@ -27,7 +27,7 @@ problems.** Report privately through either channel:
 
 Include a description, affected version/commit, reproduction steps and impact.
 
-We aim to acknowledge within a few days, agree a disclosure timeline, and credit
+We acknowledge a report within 5 working days, agree a disclosure timeline, and credit
 reporters who wish to be named once a fix ships.
 
 ## Scope
@@ -38,6 +38,18 @@ example unbounded allocation while parsing), and any input that makes a binding
 return a corrupted or non-deterministic matrix. Out of scope: incorrect indicator
 mathematics (a functional bug, not a vulnerability) and advisories in third-party
 crates that are already tracked and triaged.
+
+## Provenance
+
+A feature matrix goes into a model, so know what built it. The crates, wheels, sdist,
+NuGet package, jar and C ABI archives are attested by the release workflow:
+
+```bash
+gh attestation verify <file> --repo wickra-lib/wickra-feature-store
+```
+
+The example answer, the npm and tag checks and the family's dependency policy are kept
+in one place: [Releases and supply chain](https://docs.wickra.org/Releases-and-Supply-Chain).
 
 ## Vulnerability disclosure (VEX)
 

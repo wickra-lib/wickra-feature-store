@@ -1,9 +1,9 @@
 # A runnable R example: build a feature matrix through the binding.
 #
 #   cargo build -p wickra-feature-store-c --release
-#   export WKFS_INC="$PWD/bindings/c/include"
-#   export WKFS_LIB="$PWD/target/release"
-#   export LD_LIBRARY_PATH="$WKFS_LIB:$LD_LIBRARY_PATH"   # PATH on Windows
+#   export WKFEATURESTORE_INC="$PWD/bindings/c/include"
+#   export WKFEATURESTORE_LIB="$PWD/target/release"
+#   export LD_LIBRARY_PATH="$WKFEATURESTORE_LIB:$LD_LIBRARY_PATH"   # PATH on Windows
 #   R CMD INSTALL bindings/r
 #   Rscript examples/r/build_features.R
 
