@@ -10,11 +10,11 @@ The attack surface is therefore narrow — principally the parsing of untrusted
 ## Supported versions
 
 Security fixes land on `main` and ship in the next release. Older releases than
-`0.2.3` get none: upgrade first, then report what is left.
+`0.2.4` get none: upgrade first, then report what is left.
 
 | Version | Supported |
 |---------|-----------|
-| 0.2.3 (latest) | ✅ |
+| 0.2.4 (latest) | ✅ |
 
 ## Reporting a vulnerability
 

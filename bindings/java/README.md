@@ -30,14 +30,14 @@ Maven:
 <dependency>
   <groupId>org.wickra</groupId>
   <artifactId>wickra-feature-store</artifactId>
-  <version>0.2.3</version>
+  <version>0.2.4</version>
 </dependency>
 ```
 
 Gradle:
 
 ```kotlin
-implementation("org.wickra:wickra-feature-store:0.2.3")
+implementation("org.wickra:wickra-feature-store:0.2.4")
 ```
 
 The jar has the core for all platforms and unpacks the right one when the class is loaded.
