@@ -2,12 +2,12 @@
 
 `wickra-feature-store` is built out in phases, mirroring the proven structure of the
 Wickra exchange, backtester and terminal repos. Each phase lands as reviewed,
-CI-green pull requests. Status below is updated as phases complete.
+CI-green pull requests. All of them, 0 to 8, are complete and released.
 
 ## Phases
 
 0. **Scaffold** — workspace, governance, supply-chain config, `.github`
-   scaffolding. *In progress.*
+   scaffolding.
 1. **`wickra-feature-store-core`** — the `FeatureSpec`, the per-symbol
    `SymbolState` fold, the `FeatureMatrix`, and the `build` / `build_batch`
    entry points, with near-total coverage via inline tests.
